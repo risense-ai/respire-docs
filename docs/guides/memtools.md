@@ -19,6 +19,8 @@ memTools is a Tauri 2 desktop quick-capture app for the local rsrs runtime. It i
 | Capture surfaces | System tray, browser extension, Windows selection bubble, Explorer "add to knowledge base" |
 | Knowledge base | Files, folders, a page URL, or selected text go through the AI window, Explorer, the selection bubble, or the browser extension; each item becomes a folder with `original/` and `<title>.md` |
 | Updating | Reads `update.json` from GitHub Releases, verifies SHA-256, self-replaces on Windows |
+| Appearance | Top-bar **外观** button opens the theme panel: four presets (Precision, Swiss grid, Paper editorial, Calm), color / typography / shape / density / layout controls, and JSON import or export; stored in `localStorage` under `memtool.theme.v1` and `memtool.theme.preset` |
+| DeskPet status | Optional, off-by-default **DeskPet 状态推送** toggle in Settings; pushes rsrs status through DeskPet's loopback MCP endpoint with `pet_say` |
 
 `memtools.exe --ai` opens the AI window directly.
 
@@ -141,6 +143,18 @@ The AI window stores its choices in `knowledge_base.json`, on top of `config.tom
 | `knowledge_base.timeout_secs` | `600` | Agent timeout in seconds |
 | `knowledge_base.context_menu` | `true` | Explorer right-click menu (Windows) |
 | `knowledge_base.research_websearch` | `true` | Web research for URLs and selected text |
+
+## Selection bubble and DeskPet
+
+On Windows, the tray menu item **划词悬浮** toggles the selection bubble. The choice is saved in `selection.json` in the app config directory and overrides `[selection] enabled` in `config.toml`, so the bubble stays off (or on) across restarts and autostart.
+
+The Settings panel's **DeskPet 状态推送** toggle is off by default. When enabled, memTools calls `pet_say` on DeskPet's local MCP endpoint (default `http://127.0.0.1:17340/mcp`), re-reading `%LOCALAPPDATA%\DeskPet\control.json` before each push and accepting loopback hosts only. The toggle is stored in `deskpet.json`; `config.toml` keeps the defaults:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `deskpet.enabled` | `false` | Status push off until enabled in Settings |
+| `deskpet.interval_secs` | `60` | Status check interval in seconds (15–3600); changes are pushed, plus a 600-second heartbeat |
+| `deskpet.control_file` | empty | Override for `control.json`; empty means `%LOCALAPPDATA%\DeskPet\control.json` |
 
 ## Platform notes
 

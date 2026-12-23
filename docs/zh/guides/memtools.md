@@ -19,6 +19,8 @@ memTools 是基于 Tauri 2 的桌面快捷记录工具，面向本机 rsrs runti
 | 入口 | 系统托盘、浏览器扩展、Windows 划词悬浮、资源管理器右键「添加到知识库」 |
 | 知识库 | 文件、文件夹、网页地址、选中文字，经 AI 窗口、资源管理器、划词面板或浏览器扩展送入；一条资料一个文件夹，含 `original/` 与 `<title>.md` |
 | 更新 | 读 GitHub Releases 的 `update.json`，校验 SHA-256，Windows 上自替换重启 |
+| 外观 | 顶栏**外观**按钮打开主题面板：四套预设（精工极简、瑞士网格、纸感编辑、温润器具），可调颜色、字体、形状与密度、布局，并可导入或导出 JSON；保存在 `localStorage` 的 `memtool.theme.v1` 与 `memtool.theme.preset` |
+| DeskPet 状态 | 设置面板的 **DeskPet 状态推送**开关，默认关闭；开启后经 DeskPet 本机 MCP 端点调 `pet_say` 推送 rsrs 状态 |
 
 `memtools.exe --ai` 可直接打开 AI 窗口。
 
@@ -141,6 +143,18 @@ AI 窗口的选择保存在 `knowledge_base.json`，叠加在 `config.toml` 之�
 | `knowledge_base.timeout_secs` | `600` | agent 超时（秒） |
 | `knowledge_base.context_menu` | `true` | 资源管理器右键菜单（Windows） |
 | `knowledge_base.research_websearch` | `true` | 网页与选中文字是否联网调研 |
+
+## 划词悬浮与 DeskPet {#selection-bubble-and-deskpet}
+
+Windows 上，托盘菜单的**划词悬浮**开关状态保存在应用配置目录的 `selection.json`，优先于 `config.toml` 的 `[selection] enabled`；重启或开机自启后仍按最后一次托盘选择保持关闭或开启。
+
+设置面板的 **DeskPet 状态推送**默认关闭。开启后 memTools 调用 DeskPet 本机 MCP 端点（默认 `http://127.0.0.1:17340/mcp`）的 `pet_say`，每次推送前重读 `%LOCALAPPDATA%\DeskPet\control.json`，且只接受回环主机。开关状态存于 `deskpet.json`，`config.toml` 只提供默认值：
+
+| 键 | 默认值 | 说明 |
+|---|---|---|
+| `deskpet.enabled` | `false` | 默认不推送，需在设置面板开启 |
+| `deskpet.interval_secs` | `60` | 状态检查间隔（秒，15–3600）；状态变化时推送，另每 600 秒心跳刷新 |
+| `deskpet.control_file` | 空 | `control.json` 覆盖路径；空表示 `%LOCALAPPDATA%\DeskPet\control.json` |
 
 ## 平台差异 {#platform-notes}
 
